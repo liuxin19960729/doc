@@ -325,3 +325,59 @@ void evconnlistener_set_error_cb(struct evconnlistener *lev,
 
 
 ```
+
+## 封装层次
+```c
+事件:
+    网络 信号 超时
+
+reactor 对象
+    event_base
+        event_base_new
+        event_base_free
+
+事件对象
+    1. event (io 事件自己处理)
+            event_new
+            event_add
+            event_del
+
+    2. bufferevent  (io 事件交给 libevents 处理)
+        evconnlistener
+            
+
+        您可以启用或禁用缓冲区事件的 EV_READ、EV_WRITE 或 EV_READ|EV_WRITE 事件。如果未启用读取或写入功能，缓冲区事件将不会尝试读取或写入数据。
+
+        bufferevent_enable
+        bufferevent_disable
+
+
+事件循环
+    event_base_dispatch
+    event_base_loop
+
+
+事件处理
+    
+```
+
+
+## 事件循环的工作原理
+```c
+struct event_base
+
+    struct eventop
+    evbase  不通平台的io多路复用对象
+    changeList; 下一次事件循环监听
+    activequeues;io 多路复用已经检测到的事件列表
+    nactivequeues; activequeues 的数量
+    
+    
+    ht_notify_fn; 
+        one event per threads
+        
+        多线程情况下通过 ht_notify_fn 交互通知
+
+
+
+```
