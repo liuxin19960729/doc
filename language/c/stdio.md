@@ -68,3 +68,30 @@ note:
   fputs 不会在字符串末尾添加\0 或\n
 
 ```
+
+## fread fwrite
+```c
+size_t fread(
+    void *ptr,
+    size_t size,
+    size_t nmemb,
+    FILE *stream
+);
+
+size_t fwrite(
+    const void *ptr,
+    size_t size,
+    size_t nmemb,
+    FILE *stream
+);
+
+
+
+ptr 
+   读取数据缓冲区
+   写入数据缓冲区
+size 单个元素大小
+nmemb 元素数量
+stream 文件流
+
+```
