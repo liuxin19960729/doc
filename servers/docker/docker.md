@@ -273,3 +273,421 @@ note:
     私有仓库止呕你授权的用户才能拉取
 
 ```
+
+### Images you can trust
+```
+library 空间
+
+
+```
+## 运行你的第一个容器
+```
+
+docker run 
+-d 在后台启动一个容器
+--name 命名
+-p 
+-e 环境变量
+
+
+
+
+
+docker ps 
+-a 查看所有容器
+
+
+docker logs
+
+
+docker exec
+     在运行中的容器运行命名
+
+
+
+
+# 查看有哪些镜像
+docker image ls 
+
+```
+
+### 启动容器
+```
+
+docker run -d --name todo todo-app
+-d 后提运行
+
+--name 为容器指定名字
+
+todo-app 镜像名称
+
+docker ps
+列出所有运行的容器
+
+
+docker logs todo
+日志答应查看
+```
+### 端口发布
+```
+
+docker rm -f todo
+停止并删除容器
+
+docker run -d --name todo -p 3000:3000 todo-app
+
+-p  HOST_PORT:CONTAINER_POR
+
+docker ps
+
+
+```
+
+### 每个容器都有自己的数据
+### 查看运行中的容器内部
+```
+
+docker exec name/Id  shell commond
+
+
+
+交互模式 连接到容器
+docker exec -it name/ID bash
+
+
+```
+### 使用环境变量配置应用程序
+```
+docker rm -f todo-2
+删除容器
+
+
+docker run -d --name todo-2 -p 8080:3000 -e SQLITE_DB_LOCATION=/tmp/todos/todo.db todo-app
+
+-e KEY=VALUE 执行环境变量
+
+
+--env-file 执行环境变量文件
+
+
+```
+### 停止、启动和移除
+```
+docker stop name/id
+     可写层和配置保留
+docker ps 
+    显示所有正在运行的容器
+docker ps -a 
+     显示所有容器包含停止
+
+docker start name/id
+    运行
+
+```
+
+### Clean up
+```
+docker rm name/Id
+    删除容器
+
+docker rm -f name/Id  ...
+    -f 异步完成停止和删除操作
+
+```
+
+## Keep data with volumes and bind mounts
+```
+
+-v volume 名字:容器内出现的位置
+   
+   此时 volume 名字在 系统中不存在创建一个新的
+   如果存在 使用旧的挂载上去
+
+
+
+
+docker volume ls 
+    查看所有 volume 名字
+docker volume inspect volume_name
+    查看volume 信息
+docker volumne rm  volume_name
+    删除 volume 名字
+
+
+
+Mountpoint 是volume 所在的位置
+
+
+--mount type=volume,src=volume_name,dst=/app/db
+
+
+```
+### 通过绑定挂载共享目录
+```
+docker run -d -p 3000:3000 --name todo -v "$(pwd)/data:/etc/todos" todo-app
+
+
+-v "$(pwd)/data:/etc/todos"
+在当前目录下创建一个 data 目录，并将其挂载到 /etc/todos
+
+
+note:
+    挂载前先自己创建目录因为-v会自动创建目录这样就会创建一个所有者为root 的目录 导致删除目录非常玛法 --mout 会拒绝启动容器
+
+```
+
+### 将挂载点设置为只读
+```
+容器可以修改或删除绑定挂载目录中的任何内容，因为该目录属于您。如果容器只需要读取文件（例如配置文件），请在挂载点末尾添加 :ro 将其设置为只读
+
+
+
+
+-v "$(pwd)/data:/etc/todos:ro"
+
+
+
+```
+
+### Choose between a volume and a bind mount
+```
+
+```
+### Clean up
+```
+docker rm -f name/id
+
+docker volume rm  volume_name
+
+rm -rf data
+
+docker volume ls 
+
+```
+
+## Run a multi-container app with Compose
+[link](https://docs.docker.com/compose/how-tos/file-watch/)
+### Decide what goes in which container
+```
+通常的做法是每个容器运行一个进程
+例如
+Mysql 容器 + 应用程序 容器
+
+```
+
+### Connect them by hand
+```
+用户自定义网络 （即您自己创建的网络）会为其上的每个容器在其容器名称下创建一个 DNS 条目
+
+docker network create todo-net
+
+
+默认情况下Docker 容器网络隔离的 可以创建自定义网络 可以将多个容器接入同一个网络让它们互相通信
+
+
+
+
+
+# 指定网络 
+docker run --network todo-net
+
+
+应用程序访问 使用 --name 指定的容器名就可以了
+
+
+```
+
+### Write it down in compose.yaml
+```yaml
+
+mkdir todo-compose
+cd todo-compose
+touch compose.yaml
+
+
+services:
+  app:
+    image: todo-app
+    ports:
+      - 3000:3000
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASSWORD: secret
+      MYSQL_DB: todos
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:9.3
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: todos
+    volumes:
+      - todo-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  todo-mysql-data:
+
+
+
+
+services:
+    服务名
+    app 和 mysql
+    取代了 命令输入 --name
+
+image:
+    要运行的镜像
+
+
+ports:
+    -p
+environment:
+    -e
+
+volumes:
+    -v
+
+depends_on:
+    mysql:
+        condition: service_healthy
+
+告诉 Compose 在 mysql 健康之前不要启动
+
+
+
+
+healthcheck:
+    定义mysql 的健康状态
+   
+Docker 运行 每 5 秒向容器内部发送一次 mysqladmin ping ，如果服务响应，则表示服务运行正常。如果没有健康检查，Compose 只能等待容器启动，而容器启动发生在 MySQL 接受连接之前。
+
+
+
+
+note:
+    文中没有 --network 配置
+    Compose 会为每个项目创建一个网络配置文件，并将每个服务放在其中，因此服务名称无需额外配置即可解析。
+
+
+
+```
+### 使用一条命令启动应用程序
+```
+docker compose up -d
+
+创建网络
+创建卷
+创建 mysql+ app 服务
+
+
+docker compose ps
+docker compose logs app
+
+
+
+
+docker compose down 会移除项目容器 和网络
+
+
+移除容器和网络和 volume 
+docker compose down --volumes
+
+```
+
+### Compose 为您做了什么
+```
+1.自动创建了网络(docker network create)
+
+2.网络上可解析的服务名称
+
+3.depends_on  依赖健康检查
+
+
+4.docker compose down
+    or docker compose down --volumes
+自动清理 网络 容器 和 volume(可选)
+
+
+
+
+docker compose up --watch
+
+--watch 标志 启用“编写监视”功能，将您对源文件的编辑复制到运行中的代码块中。 容器功能可以让应用在你操作时自动重新加载。完成此操作不需要它。
+
+
+```
+
+## Write your first Dockerfile
+```
+Dockerfile:docekr 读取该文件会生成一个镜像
+
+
+你的应用程序、它的依赖项以及它所需的运行时环境都被打包在一起。任何安装了 Docker 的人都可以运行这个镜像，并获得与你构建的完全相同的结果
+
+```
+
+## What a Dockerfile is
+```
+1.所用语言环境的基础镜像选择
+2.将其复制到应用程序中并安装依赖
+3.描述其运行方式
+
+
+
+from
+    选择要构建的基础镜像
+
+WORKDIR
+    设置镜像内部后续指令运行的目录。如果该目录不存在，则创建它
+
+
+COPY
+    将项目中的文件复制到镜像中
+
+RUN
+    在构建过程中运行命令，例如安装软件包。其结果保存在镜像中
+
+EXPOSE
+    记录应用程序监听的端口。这是文档，不会公布端口号
+
+CMD
+    设置容器从镜像启动时运行的默认命令
+
+
+
+
+RUN 构建执行 输出写入镜像
+CMD 容器启动时执行
+
+
+```
+### Write the Dockerfile
+```
+FROM node:22
+
+官方 nodejs 22 镜像
+
+
+WORKDIR /usr/local/app
+    工作目录
+
+
+COPY backend ./
+
+
+   复制 backend 目录到 工作目录
+
+    note:
+        backend 项目路径
+        ./ 镜像工作路径
+
+
+```
