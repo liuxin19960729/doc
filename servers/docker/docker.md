@@ -690,4 +690,198 @@ COPY backend ./
         ./ 镜像工作路径
 
 
+RUN npm ci
+    构建过程中执行 npm ci 
+
+
+npm npm ci 会按照 package-lock.json 中指定的版本进行安装，因此每次构建都会获得相同的软件包。
+
+
+
+EXPOSE 3000
+CMD ["node", "src/index.js"]
+
+
+告诉程序绑定端口 3000
+CMD容器在启动程序时运行应用
+
+```
+### Build the image
+```
+docker build -t todo-app .
+docker image ls todo-app
+
+
+1.如果没有拉取过node:22 会先拉取node:22
+2.npm ci 下载程序依赖
+
+
+
+-t todo-app
+    添加一个 todo-app:latest 标签
+
+
+. 构建上下文
+
+```
+### The build context and .dockerignore
+```
+Docker 不会直接去读你的文件,在构建过程中运行builder 组件
+
+docker build 会将目录副本发送给它，. 表示当前目录
+COPY 只能访问上下文内文件
+
+
+
+防止敏感文件信息copy 到镜像中
+
+
+
+.dockerignore 文档包含了 node_modules内容
+    node_modules
+
+node_modules 目录阻止进入
+
+
+note:
+.dockerignore 中列出的文件或文件夹，在构建时不会出现在“构建上下文”中，因此 Dockerfile 里的 COPY 或 ADD 指令无法操作它们
+
+
+
+```
+
+### CMD and ENTRYPOINT
+```
+
+docker run --rm todo-app node --version
+
+--rm 
+    在容器退出后立即删除
+
+docker image inspect --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' todo-app
+
+
+
+ENTRYPOINT docker-entrypoint.sh
+
+docker-entrypoint.sh 会进行一些简单的设置，然后运行它接收到的任何内容
+
+
+
+CMD 
+   容器运行执行命令
+
+
+
+
+
+#在镜像中设置环境变量
+ENV:
+    NODE_ENV=production
+
+
+
+
+USER
+    参数决定后续指令和容器运行所用的用户
+    默认root 运行
+
+
+```
+### Clean up
+```
+docker rm -f  name 
+
+移除容器
+-f 先停止容器
+
+
+
+```
+## How image layers and the build cache work
+### Look at the layers
+```
+镜像是分层的
+Dockerfile 中每条修改文件的指令都会生成一个层级，并且一旦创建，该层级便不会再发生变化
+
+
+
+ 会列出镜像的所有层，最新层排在最前面。-- --format 此处的选项仅保留两列：创建每一层的指令和 该层的大小。
+
+docker image history --format 'table {{.CreatedBy}}\t{{.Size}}' image_name
+
+
+
+
+
+
+
+
+FROM node:22
+    实际上是在NodeJs 镜像层上创建了我的镜像
+
+
+
+
+RUN npm ci
+
+    node_modules 202 MB 下载
+
+
+COPY backend ./
+   只复制 323 KB
+
+
+EXPOSE CMD 没有执行任何浪费时间操作
+
+```
+
+### Layers are shared between images
+```
+镜像层是只读的
+
+下面的层都是可写层
+
+
+```
+### Watch the cache at work
+```
+由于层级结构始终不变，Docker 可以将每次构建步骤的结果保存在其构建缓存中，并在下次构建时重复使用。无需任何更改即可再次构建
+
+
+
+一旦某个步骤重新运行，其后的每个步骤也会重新运行
+
+
+例如  优化
+
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci
+COPY backend/src ./src
+
+
+如果每次代码改变依赖不改变  就可以使用缓存 就非常快
+
+
+```
+
+### What to remember
+```
+构建缓存会按照 Dockerfile 的顺序，从上到下逐步执行
+请按照变化最小到最大顺序编写
+
+
+
+
+1.基础镜像
+2.依赖文件
+3.依赖下载
+4.源码
+
+...
+
+
+
+
+
 ```
