@@ -116,7 +116,8 @@ docker run --detach --hostname rabbitmq-host-1  --name rabbitmq-1 \
 ```
 
 ## AMQP 1.0 
-### 1
+### 1 QuorumQueue
+![1](./imgs/1.png)
 ```
 RabbitMQ 是一个消息代理 接收并转发消息
 
@@ -189,7 +190,153 @@ sudo rabbitmqctl list_queues
 
 
 ```
-### 2
+### 2 work queues
+![2](./imgs/2.png)
+```go
+work queue:任务分配给多个工作进程
+
+
+work queue(task queue):
+    将任务发送给消息队列,后台运行的工作进程会从队里中取出任务并执行,
+    任务将在它们之间共享
+
+
+
+
+
+consumer, err := conn.NewConsumer(ctx, "task_queue", &rmq.ConsumerOptions{InitialCredits: 1})
+
+
+ConsumerOptions{InitialCredits: 1} 限制正在传输的消息
+
+默认情况下多个消费者 是轮询的消费消息
+
+
+Message acknowledgment 
+
+在AMQP 1.0 中 消费者必须对每条消息 进行处理 Accept 、 Discard 或 Requeue
+
+
+
+有了消息 确认机制 就能保证 即使消费者执行一半,服务器终止 ,服务器会将该消息发送给另一个消费者确保消息不丢失
+
+
+客户端退出 消息会被从新发送
+
+
+ 检测队列
+sudo rabbitmqctl list_queues name messages_ready messages_unacknowledged
+
+
+
+Fair(公平)dispatch
+
+
+
+note: 如果未做限制 则rabbit 会体现发送多条消息到消费者
+
+
+rmq.ConsumerOptions{InitialCredits: 1}
+
+限制消费者 正在处理的数量 未 1 禁止预发消息
+只有 发送消息 消费接收 并且 做完任务 发送Ack 继续执行下一条消息
+
+
+
+Note about queue size  关于队列大小的说明
+
+    如果每个消费者都很忙,生成消息堆积 则因该添加消费者加快消费的速度
+
+
+
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"log"
+	"time"
+
+	rmq "github.com/rabbitmq/rabbitmq-amqp-go-client/pkg/rabbitmqamqp"
+)
+
+const brokerURI = "amqp://guest:guest@localhost:5672/"
+
+func main() {
+	ctx := context.Background()
+	env := rmq.NewEnvironment(brokerURI, nil)
+	conn, err := env.NewConnection(ctx)
+	if err != nil {
+		log.Panicf("Failed to connect to RabbitMQ: %v", err)
+	}
+	defer func() {
+		_ = env.CloseConnections(context.Background())
+	}()
+
+	_, err = conn.Management().DeclareQueue(ctx, &rmq.QuorumQueueSpecification{Name: "task_queue"})
+	if err != nil {
+		log.Panicf("Failed to declare a queue: %v", err)
+	}
+
+    // ConsumerOptions{InitialCredits: 1} 
+    // 不允许预发消息 只能存在当前正在执行的一条消息
+	consumer, err := conn.NewConsumer(ctx, "task_queue", &rmq.ConsumerOptions{InitialCredits: 1})
+	if err != nil {
+		log.Panicf("Failed to create consumer: %v", err)
+	}
+	defer func() { _ = consumer.Close(context.Background()) }()
+
+	log.Printf(" [*] Waiting for messages. To exit press CTRL+C")
+	for {
+		delivery, err := consumer.Receive(ctx)
+		if err != nil {
+			if errors.Is(err, context.Canceled) {
+				return
+			}
+			log.Panicf("Failed to receive a message: %v", err)
+		}
+		msg := delivery.Message()
+		var payload []byte
+		if len(msg.Data) > 0 {
+			payload = msg.Data[0]
+		}
+		log.Printf("Received a message: %s", payload)
+		dotCount := bytes.Count(payload, []byte("."))
+		t := time.Duration(dotCount)
+		time.Sleep(t * time.Second)
+		log.Printf("Done")
+		err = delivery.Accept(ctx) // 发送Ack 到rabbitmq 
+		if err != nil {
+			log.Panicf("Failed to accept message: %v", err)
+		}
+	}
+}
+
+
 ```
+### 3.Publish/Subscribe
+![3](./imgs/3.png)
+```go
+
+
+```
+### 4.Routing
+![4](./imgs/4.png)
+```go
+
+
+```
+### 5.Publish/Subscribe
+![5](./imgs/5.png)
+```go
+
+
+```
+### 6.RPC
+![6](./imgs/6.png)
+```go
+
 
 ```
