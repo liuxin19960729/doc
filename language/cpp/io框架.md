@@ -310,3 +310,31 @@ sync_with_stdio(false)
 
 
 ```
+
+
+## code
+
+## class ios_base
+[code](https://github.com/gcc-mirror/gcc/blob/master/libstdc%2B%2B-v3/include/bits/ios_base.h)
+```cpp
+IO 格式控制、状态标志、locale 等
+
+```
+
+## basic_ios
+[code](https://github.com/gcc-mirror/gcc/blob/master/libstdc%2B%2B-v3/include/bits/basic_ios.h)
+```cpp
+管理流的状态、关联的缓冲区
+template<typename _CharT, typename _Traits>
+    class basic_ios : public ios_base
+
+
+```
+
+## basic_ostream
+[code](https://github.com/gcc-mirror/gcc/blob/master/libstdc%2B%2B-v3/include/bits/ostream.h)
+```cpp
+ class basic_ostream : virtual public basic_ios<_CharT, _Traits>
+
+
+```
