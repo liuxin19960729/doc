@@ -16,7 +16,7 @@ nginx-1.22.1.tar.gz
 
 // 配置
 
-./configure --prefix=/home/liuxin/bin/nginx --with-http_realip_module --with-http_addition_module --with-http_gzip_static_module --with-http_secure_link_module --with-http_stub_status_module --with-stream 
+./configure --prefix=/home/liuxin/nginx-1.22.1/bin --with-http_realip_module --with-http_addition_module --with-http_gzip_static_module --with-http_secure_link_module --with-http_stub_status_module  --with-stream --with-debug 
 
 
 //编译 安装
