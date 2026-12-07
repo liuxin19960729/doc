@@ -34,7 +34,7 @@
 ```
 
 ## 缓存架构
-```
+```go
 1.cache-aside
 
     缓存未命中
@@ -42,6 +42,156 @@
 
     缓存命中
     client--->cahce---->client
+
+
+
+
+code:
+
+cache-aside 实现
+
+group singleflight.Group
+    抑制重复的函数调用
+
+func (g *Group) Do(key string, fn func() (any, error)) (v any, err error, shared bool)
+
+
+统一时刻 确保  key 只有一个fn 在执行
+
+如果收到多个key  则重复key 调用者等待第一个调用完成,并接收相同结果
+
+shared 指示是否将 v 传递给了多个调用者
+
+
+
+
+func (g *Group) DoChan(key string, fn func() (any, error)) <-chan Result
+  异步返回个channel  结构或错执行完毕发送给channel
+
+返回的 channel 是带缓冲的（容量为 1），且不会被关闭
+
+
+
+
+
+func (g *Group) Forget(key string)
+
+
+
+
+
+
+
+type UserCache struct {
+    db    *gorm.DB
+    redis *redis.Client
+
+    group singleflight.Group
+}
+
+
+func NewUserCache(
+    db *gorm.DB,
+    rdb *redis.Client,
+) *UserCache {
+    return &UserCache{
+        db:    db,
+        redis: rdb,
+    }
+}
+
+func userKey(id uint64) string {
+    return fmt.Sprintf("user:%d", id)
+}
+
+
+func (c *UserCache) GetUser(ctx context.Context, id uint64)(*model.User,error){
+
+    key:=userKey(id)
+    data,err:=c.redis.Get(ctx,key)
+
+    if err==nil {
+        // cache Hit
+        var user model.User
+        if err:=json.Unmarshal(data,&user);err!=nil{
+			return &user,err
+		}
+
+
+        // 存储中存在顺序 删除回源
+        _=c.redis.Del(ctx,key).Err()
+
+
+    } else if errors.is(err,redis.Nil){
+        // Redis 故障 降级到数据库
+        // 写入日志
+    }
+
+
+
+
+result,err,_:=c.group.Do(key,func()(any,error){
+    
+    // 查询redis
+    // 查询数据库
+    // 写入redis
+
+})
+
+
+
+
+
+
+}
+
+
+
+// group.do  保证 同时刻 key 只有一个fn 执行
+@Component
+public class SingleFlight<K, V> {
+
+    private final ConcurrentHashMap<K, CompletableFuture<V>> flights =
+            new ConcurrentHashMap<>();
+
+    public V execute(K key, Supplier<V> supplier) {
+
+        CompletableFuture<V> future = new CompletableFuture<>();
+
+        // 尝试成为当前 Key 的执行者
+        CompletableFuture<V> existing =
+                flights.putIfAbsent(key, future);
+
+        if (existing != null) {
+            // 已经有请求在执行，等待它的结果
+            return existing.join();
+        }
+
+        try {
+            // 当前请求负责真正执行
+            V result = supplier.get();
+
+            future.complete(result);
+
+            return result;
+
+        } catch (Throwable e) {
+
+            future.completeExceptionally(e);
+
+            throw e;
+
+        } finally {
+
+            // 删除当前 Key 的执行任务
+            flights.remove(key, future);
+        }
+    }
+}
+
+
+
+
 
 
 
@@ -142,3 +292,20 @@
 
 
 ```
+
+
+## 本地缓存
+```
+Ehcache
+Guava Chache
+
+go-cache
+```
+## 分布式缓存
+```
+smemcached
+redis
+```
+
+
+
