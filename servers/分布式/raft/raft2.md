@@ -119,11 +119,8 @@ A,B,C 收到E 心跳 term m,恢复 拒绝信息 ，我的term m+1
 
 
 
-
+4.
 原始机器节点5台,也就是说只要有3台机器之间网络通信正常,能正常提供服务就能保证该集群可用
-
-
-
 
 
 
@@ -151,4 +148,30 @@ Raft论文规定
 
 
 
+5.
+  
+
+  1.client ->follower sex x,100
+  2.follower proxy leader 处理 set x,100
+  3.leader append log uncommieted ,本地 fsync ,然后append Entries 发送给所有 follower
+  4.folloer 就接受到条目 append 到日志 uncommited fysnc ack 
+
+  5.leader 收到ack 超过 半数 apply set x,100 到状态机 恢复follower,
+  6.f把收到的乡音会转给client
+
+  7.下一个appendEntires/心跳,leader 发的是leader commitd 索引，提交的推进 ,由于 第4步将数据append 到日志 ，索引只用更新 leader commit index 这样早先存入uncommited 的数据就被apply folloer 本地
+
+  
+
+
+  note:
+    client 收到返回 只有leader apply set x,100,
+    follower 是异步apply 的
+
+    不要担心 ，强一致性和leader 对齐才返回，但是如果从某个
+    folloer 读 x 则暂时读取旧值,需要proxy 读取leader 的值
+
+
+
+  
 ```
