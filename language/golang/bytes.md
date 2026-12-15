@@ -146,5 +146,10 @@ fmt.Printf("   TrimFunc: %q\n", bytes.TrimFunc([]byte("---hello---"), func(r run
 ```
 ### 替换(返回 新切片，原数据不变)
 ```golang
-
+src := []byte("one two two two")
+// n 表示替换几个 -1 表示全部替换
+fmt.Printf("Replace n=1:%q\n", bytes.Replace(src, []byte("two"), []byte("three"), 1))
+fmt.Printf("ReplaceAll:%q\n", bytes.ReplaceAll(src, []byte("two"), []byte("three")))
+// 打印原数据 看原数据是否改变
+fmt.Printf("src:%q\n", src)
 ```
