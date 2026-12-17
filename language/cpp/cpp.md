@@ -182,15 +182,26 @@ for(;;){
 
 }
 
-
-
-
 while(cond){
 
 }
 
 
+do{
 
+}while(cond)
+
+```
+## 控制流语句
+```cpp
+continue;
+    循环:跳转到循环的下一轮迭代
+break;
+    循环:彻底跳转循环
+    switch
+
+return
+    
 
 
 ```
