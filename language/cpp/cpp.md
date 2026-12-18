@@ -513,6 +513,7 @@ void call_print(Printable &p)
 int main(int argc, char *argv[])
 {
 
+    // 要想实例化 p 和 e 必须实现 print 纯虚函数
     Player p;
     Entity e;
 
@@ -522,5 +523,107 @@ int main(int argc, char *argv[])
     return 0;
 }
 
+```
+## c++ 可见性
+```
+public
+protected
+private
+
+
+
+class 默认 private
+struct 默认 public
+
+
+note:
+    cpp 里面有一个友元(friend)
+    一个类的友元可以访问一个类的私有
+
+private
+    1.当前类里面可以使用    
+    2.友元
+
+
+
+protected:
+    1.当前类里
+    2.子类
+
+public
+    所有都可以访问
+
+
+```
+## 数组和连续内存底层原理
+```cpp
+创建数组
+    int arr[5]={0}
+访问数组元素
+    arr[index] 
+
+
+arr 底层数据类型 int *
+
+//堆上创建数组
+int * arr2=new int[5] ;
+// 释放内存
+delete [] arr2;
+
+
+// 原生数组
+int arr[5]={0}
+c++11 数组
+std::array
+
+```
+## 字符串
+```cpp
+字符串就是一个字符数组
+
+const char * name ="Hello"
+    ['H','e','l','l','o','\0']
+读取到\0 就表示字符串结束了
+
+
+c++
+#include<string>
+
+std::string
+    char array + opt function 
+
+
+```
+## 字符串字面量和只读内存区
+```cpp
+
+
+ windwos 2 byte  linux/max 4 byte
+const wchar_t name=L"name";
+const char * name=u8"name"
+// utf-16 每个字符占用 16
+const char16_t name=u"name"
+// utf-16 每个字符占用 32
+const char32_t name=U"xxx"
+
+
+
+std::cout << sizeof(L"hello") << std::endl;//24
+// 2*6=12 每个字符16 字节
+std::cout << sizeof(u"hello") << std::endl;//12
+std::cout << sizeof(u8"hello") << std::endl;//6
+std::cout << sizeof(U"hello") << std::endl;//24
+
+
+// R 表示 raw
+const char * str=R("sss
+ ss
+ ss")
+
+
+```
+
+## const 关键字
+```
 
 ```
