@@ -231,7 +231,7 @@ struct 默认是共有的
 
 ```
 ## C++ static
-```
+```cpp
 1.类外面
     只对编译它的编译单元可见
 extern int a; // 使用外部链接的 a 变量
@@ -239,9 +239,288 @@ extern int a; // 使用外部链接的 a 变量
 变量函数不需要全局使用就需要使用static
 
 
-2.类结构体里面
+2.类结构体里面 static 所以实例只有一份
 
 
+struct Entity
+{
+public:
+    static int x;
+    static int y;
+    static void show();
+};
+
+// 定义静态变量
+int Entity::x;
+int Entity::y;
+
+// 定义静态函数
+void Entity::show(){
+    std::cout<<Entity::x<<std::endl;
+    std::cout<<Entity::y<<std::endl;
+}
+
+
+int main(int argc, char *argv[])
+{
+
+    Entity e1;
+    Entity e2;
+
+    e1.x=200;
+    e2.y=200;
+
+    Entity::show();
+
+    return 0;
+}
+
+
+```
+## C++ 枚举
+```cpp
+
+enum E{
+    A,B,C
+}
+
+E a=A;
+
+
+
+// 枚举 + 指定数据类型
+enum E :unsigned char{
+
+
+}
+
+// note: 此时的E 并不是命名空间
+```
+
+## 构造函数
+```cpp
+
+class Entity
+{
+public:
+    int x, y;
+
+    void Print()
+    {
+        std::cout << x << " , " << y << std::endl;
+    }
+};
+
+int main(int argc, char *argv[])
+{
+
+    Entity en; // 实例化 给 x,y分配了内存 但是并没有给 xy 初始化值
+    en.Print();
+
+    return 0;
+}
+
+
+构造函数 构造一个对象都会被调用
+Entity()x(0),y(0){
+
+}
+
+
+
+默认构造函数,C++ 里面的默认构造函数不会初始化变量 
+    Entity(){
+
+    }
+
+
+
+怎样防止一个类被实例化
+
+1.将构造函数 放在私有 权限里面 
+class Log{
+private:
+    Log(){
+
+    }
+}
+
+2. 告诉编译器不要构造函数 删除构造函数
+ class Log{
+public:
+    Log()=delete;
+
+}
+
+
+```
+
+## 析构函数
+```cpp
+对象销毁 析构函数自动被调用
+
+
+
+class Log{
+public:
+   ~Log(){ 
+    // 该函数是析构函数
+   }
+}
+
+
+
+1.栈上创建 离开作用域 自动销毁 调用析构函数
+
+2.堆上创建,delete 销毁对象 调用修函数
+
+```
+## C++ 继承
+```cpp
+class Child:public Parent{
+
+
+};
+
+// 继承 Parent 
+
+```
+## 虚函数
+```cpp
+
+
+class Parent
+{
+public:
+    void show()
+    {
+        std::cout << "Parent" << std::endl;
+    }
+};
+
+class Child : public Parent
+{
+public:
+    void show()
+    {
+        std::cout << "child" << std::endl;
+    }
+};
+
+int
+main(int argc, char *argv[])
+{
+    Parent * p=new Parent;
+    Child * c=new Child;
+    Parent * pc=c;
+    p->show();// Parent
+    c->show();// Child
+    pc->show();// parnet
+    return 0;
+}
+
+
+
+// note:
+// c++ 默认当前指定那个类 就调用那个类的方法
+
+
+// 我想 修改为 即使 当前对象指向父类 也调用当前类的方法 
+// 可以使用虚函数解决问题
+// 虚函数动态分发机制 
+// 编译器将重写的虚函数 放在对象的虚表里面
+
+
+// 如果我们要在父类重写该函数 就需要再父类函数定义该函数式virtual 函数
+
+
+
+note:
+    如果我们要在父类重写该函数 则
+
+    class Child : public Parent
+{
+public:
+    // c++ 11 
+    void show() override
+    {
+        std::cout << "child" << std::endl;
+    }
+};
+
+
+override 是c++11 提供的  可以帮我们检查 重写的函数是否写正确
+
+
+
+
+虚函数的开销
+1.额外内存存储虚表
+2.每次调用虚函数 查虚表到底映射到那个函数
+
+```
+
+## 接口和纯虚函数
+```cpp
+
+c++ 里面的存续函数 就像 java 和 c# ...等语言定抽象函数和接口定义的抽象函数
+
+
+class Cls{
+public:
+    virtual void xx() =0;
+}
+
+当子类实现了 所有的纯虚函数  该类才能实现 
+
+如果有为实现的纯虚函数 则该类就是抽象类
+
+
+
+// 下面 定义一个接口 实现接口 
+
+
+// 定义一个接口
+class Printable
+{
+public:
+    virtual void print() = 0;
+};
+
+class Entity : public Printable
+{
+public:
+    void print() override
+    {
+        std::cout << "Entity" << std::endl;
+    }
+};
+
+class Player : public Entity
+{
+public:
+    void print() override
+    {
+        std::cout << "Player" << std::endl;
+    }
+};
+
+void call_print(Printable &p)
+{
+    p.print();
+}
+
+int main(int argc, char *argv[])
+{
+
+    Player p;
+    Entity e;
+
+    call_print(p);
+    call_print(e);
+
+    return 0;
+}
 
 
 ```
