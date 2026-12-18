@@ -624,6 +624,282 @@ const char * str=R("sss
 ```
 
 ## const 关键字
+```cpp
+const 承诺 该变量是个常量 
+
+// 不能修改const 指向的内容
+const int *  / int const *
+// 不能赋值指针
+int * const 
+// 既不能修改指向内容和 指针
+const int * const
+
+
+
+
+类 
+
+class A{
+    
+    void aa()const{
+        // 成员函数里面不能修改类属性
+    }
+}
+
+
+// 类const 函数 表示 该函数 不修改任意值
+
+
+
+
+void call(const A &a){
+    //里面能调用任意const 函数
+}
+
+
+mutable 变量 
+   允许const 函数可以修改该变量
+
 ```
+## mutable
+```cpp
+1.
+class A{
+private:
+    int a ;
+    mutable int c;
+public:
+    void call() const{
+        // 不能修改 非mutable 成员
+        // 可以修改 mutable 修饰的属性
+    }
+}
+
+mutable 修饰的属性 允许const 类方法修改它
+
+2.
+int x=8;
+// 按值捕获 
+auto f=[=]() mutable {
+    x++;
+    std::cout<<x<<std::endl;
+}
+
+f()
+
+
+
+
+
+```
+## 成员初始化列表
+```cpp
+1.构造函数体内
+
+2.成员初始化化列表(用于防止多次初始化)
+
+    Con():x(xx)....{
+
+
+    }
+
+note:
+     初始化列表初始顺序 最好和成员顺序保持一致
+
+
+2.在成员初始化列表 防止类多次创建初始化
+
+```
+
+## 三目运算符
+## C++ 怎样创建对象(堆or栈)
+```cpp
+
+// 栈上创建对象 
+// 生命周期 {}
+Entity e;// 栈上分配 构造函数调用
+
+
+// 堆上分配 构造函数调用
+Entity * e=new Entity();
+// 释放内存  调用析构
+delete e;
+
+```
+## new
+```cpp
+分配内存
+new T
+new T[]
+
+
+
+new 本质就是一个运算符
+   调用底层 malloc()+ 构造函数调用
+
+
+
+释放内存
+delete ptr;
+delete [] ptr;    
+   底层调用 free + 析构函数调用
+
+
+
+
+
+placement new
+
+ptr 事先分配好的内存  只做类的构造函数初始化
+new(ptr) T()
+
+
+// 构造
+void* mem = ::operator new(sizeof(Student));
+Student* p = new (mem) Student();
+
+// 析构：显式调用
+p->~Student();
+
+// 释放原始内存（如果 mem 来自 ::operator new）
+::operator delete(mem);
+
+```
+
+## c++ 隐式构造和转换
+```cpp
+
+class Entity
+{
+private:
+    int age;
+    std::string name;
+
+public:
+    Entity(int age) : age(age), name("Unknow")
+    {
+    }
+
+    Entity(const std::string &name) : age(30), name(name)
+    {
+    }
+
+    void show()
+    {
+        std::cout << "name: " << name << " age:" << age << std::endl;
+    }
+};
+
+int main(int argc, char *argv[])
+{
+
+    Entity e("lx");
+    Entity e1(22);
+
+    e.show();
+    e1.show();
+
+    // 隐式转换
+    Entity e2 =std::string( "crl");
+    Entity e3 = 29;
+
+    e2.show();
+    e3.show();
+
+    return 0;
+}
+
+
+//=================
+
+void show(const Entity &e){
+    e.show();
+}
+
+
+int main(int argc, char *argv[])
+{
+
+    // 22 隐式转换为 &e
+    show(22);
+
+    return 0;
+}
+
+
+
+  show(22); Entity 有  Entity(int age) 构造函数 转换一次得到 Entity对象传入
+
+
+
+  show("crl") // 错误 
+
+
+Entity(const std::string &name) 
+
+"crl" 先转换为 std::string 在转换为 Entity 通过两次转哈才能转换为为Enity对象 所以不能 ,
+
+
+
+note:
+     隐式转换 为对象 通过 判断构造函数 只能转换一次能够转换为对象就可以
+
+
+
+explicit 放在构造函数前 不允许隐式转换
+
+例如:
+    explicit Entity(int age) : age(age), name("Unknow")
+    {
+
+    }
+
+```
+## 运算符和运算符实战
+```cpp
+运算符本质上是一个符号用来代替函数运算
+
+
+operator symbol(const T & t){
+
+}
+
+
+
+重写 打印
+
+
+
+class Entity
+{
+private:
+    int x;
+    int y;
+
+public:
+    Entity(int x, int y) : x(x), y(y)
+    {
+    }
+
+    friend std::ostream &operator<<(std::ostream &out, const Entity &e)
+    {
+
+        out << "x:" << e.x << " y:" << e.y;
+
+        return out;
+    }
+};
+
+int main(int argc, char *argv[])
+{
+    Entity e(100, 200);
+
+    std::cout << e << std::endl;
+
+    return 0;
+}
+
+
+
 
 ```
