@@ -154,3 +154,29 @@ add_subdirectory()
 
 
 ```
+
+## cmake 语言
+```
+set(var "xxx")
+message("hell ${var}")
+
+cmake -P 脚本模式
+   note:
+它告诉 CMake 此文件不应包含任何内容。 project() 命令。我们不构建任何软件，而只是将 CMake 用作命令解释器
+
+
+
+set(var "qq;gg")
+// 将 xx append 到 var
+list(APPEND var "xx")
+
+foreach(xx IN LIST VAR)
+    message(${xx})
+endforeach
+
+
+
+macro()
+
+function()
+```
