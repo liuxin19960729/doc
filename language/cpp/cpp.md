@@ -900,6 +900,252 @@ int main(int argc, char *argv[])
 }
 
 
+```
+## C++ this 关键字
+```cpp
+C++ 里面只能在成员函数里面使用
+this 指向当前实例的指针
+
+T * const this;
+
+
+
+
+类里面的const 函数
+
+例如 
+
+class A{
+
+private:
+    mutable int a=100;
+    int b=200;
+public:
+    int getX()const{
+
+        // 此时的this 类型为
+
+        const A * const this;
+
+        return 100;
+    }
+
+}
+
 
 
 ```
+## 对象声明周期
+```cpp
+栈:离开作用域对象被销毁
+```
+## c++ 智能指针
+```cpp
+#include<memory>
+
+
+不能拷贝
+std::unique_ptr<Entity> entity(new Entity);
+
+std::unique_ptr<Entity> entity=std::make_unique<Entity>()
+
+note:
+    拷贝构造函数 和 拷贝操作符都被删除了
+
+
+
+shared_ptr<Entity> ptr(new Entity())
+    1.ptr
+    2.malloc 引用计数 
+shared_ptr<Entity> ptr=std::make_shared<Entity>()
+
+    ptr+malloc 引用计数
+
+std:weak_ptr
+   不会增加引用计数
+   使用指针的时候检测是否过期
+   
+
+
+```
+
+## 拷贝
+```
+1.拷贝
+int  a=100;
+int  b=a;
+
+
+
+2.拷贝构造函数
+String(const String &s){
+
+}
+
+// 禁用拷贝
+
+
+String(const Stirng & s) =delete;
+
+
+// 拷贝构造函数
+String s=str;
+
+```
+
+## C++ -> 
+```cpp
+
+struct A
+{
+    float x, y, z;
+};
+
+int main(int argc, char *argv[])
+{
+
+    A *ptr = nullptr;
+    std::cout << &(ptr->y) << std::endl;
+    std::cout << &(ptr->z) << std::endl;
+    return 0;
+}
+
+```
+## std::vector
+```cpp
+
+#include<vector>
+
+动态数组
+原理 
+    size==cap  创建一个更加大的数组
+    copy 元素 到大数组
+    释放 老数组
+
+
+
+
+vector 存入对象 内存连续
+vector 指针 内存不是连续的
+
+push_back()
+
+
+for(const auto & it : vec){
+
+}
+
+
+
+// 清空 
+clear()
+
+
+earse(it)
+earse(vec.begin()+1)
+
+note:
+   传入函数 避免拷贝 
+```
+## 如何极致优化std::vector
+```cpp
+
+1.push_back() 拷贝
+2.扩容数组会拷贝
+
+
+优化 
+1.vec.reserve() 直接扩容
+2.push_back 减少拷贝
+
+
+2.
+1.vec.reserve()
+2.emplace_back() 在 vector 里面构造对象 避免拷贝
+
+
+```
+
+## 局部作用域和单例模式
+```cpp
+
+// 创建一个静态变量,防止外面有人函数外有人访问
+// static iint i=0 第一次进入函数 创建 初始化变量
+
+void fun()
+{
+    static int i = 0;
+
+    std::cout<<i++<<std::endl;
+}
+
+int main(int argc, char *argv[])
+{
+
+    for (size_t i = 0; i < 10; i++)
+    {
+        fun();
+    }
+    
+
+    return 0;
+}
+
+
+// 单例模式书写
+
+
+class SignleTon
+{
+public:
+    static SignleTon &Inst()
+    {
+        static SignleTon single;
+        return single;
+    }
+
+    void Hello()
+    {
+        std::cout << "hello" << std::endl;
+    }
+
+    bool operator==(const SignleTon &other)
+    {
+        return this == &other;
+    }
+};
+
+int main(int argc, char *argv[])
+{
+
+    SignleTon::Inst().Hello();
+    SignleTon::Inst().Hello();
+    bool v = SignleTon::Inst() == SignleTon::Inst();
+    std::cout <<std::boolalpha<< v << std::endl;
+    return 0;
+}
+
+
+```
+## 如何在c++ 中使用静态库
+```
+方案1:
+    将依赖的库 放在解决方案里
+
+1.头文件 位置设置
+2.库的位置 
+```
+## auto
+```
+类型推导
+5  int
+5L  long
+5.5 float
+
+```
+
+## std::array
+```
+
+```
+
