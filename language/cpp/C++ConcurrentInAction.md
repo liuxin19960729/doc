@@ -57,3 +57,106 @@ C++14/C++17和一些技术规范都建立在C++11的基础上
 ```
 线程的资源是有限的,如果太多的线程同时运行,则会消耗很多OS资源,导致操作系统整理上运行的更加缓慢
 ``` 
+## 1.3 C++ 中的并发和多线程
+```
+C++ 11 支持多线程
+```
+
+### 1.3.1 多线程历史
+```
+C++ 98 不承认线程的存在 和 内存模型也没有正式的定义
+
+```
+### 1.3.2 新标准支持并发
+### 1.3.3 C++14 和C++17对并发和并行更多支持
+```
+C++14 并发和并行添加了一个新的互斥量类型
+C++17 天机了一整套并行算法
+
+C++ 新标准支持原子操作
+```
+### 1.3.4 C++ 线程库的效率
+### 1.3.5 平台相关的工具
+```
+C++ 线程库中提供了一个 native_handle() 成员函数 
+允许通过平台相关API 直接操作底层实现
+
+
+```
+
+## 1.4 开始入门
+```cpp
+
+#include <thread> // c++ 标准库头文件
+
+
+void hello(){// 新线程从这里开始执行
+    std::cout<<"hello Concurrent World\n";
+}
+
+int main(int argc, char *argv[])
+{
+    
+    std::thread t(hello);
+    t.join();
+    return 0;
+}
+
+```
+
+## 1.5 本章总结
+# 2 线程管理
+## 2.1 线程管理的基础
+```cpp
+每个程序至少有一个线程:执行main()函数的线程
+```
+### 2.1.1 启动线程
+```cpp
+1.
+
+void do_some_work();
+std::thread t(do_some_work)
+
+
+2.
+class background_task{
+
+public;
+    void operator()()const{
+        do_something();
+        do_something_else();
+    }
+
+}
+
+
+background_task f;
+std::thread t2(f)
+
+std:thread t3{background_task()};
+
+
+
+```
+
+### 2.1.2 等待线程完成
+```cpp
+std::thread t(func);
+
+//  可以确保 局部变量在线程完成后才会被销毁
+t.join();
+
+
+t.join(); // 死等到结束
+
+1.条件变量或 furtures 
+    等待到timout or 检测线程是否结束
+
+
+
+
+
+如果需要对一个还未销毁std::thread对象使用join or  detach ,如果想要分离线程 则在线程启动直接detach 进行 分离
+
+
+```
