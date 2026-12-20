@@ -1145,7 +1145,65 @@ int main(int argc, char *argv[])
 ```
 
 ## std::array
+
+## 类型转换
+```
+1.强制转换
+    c风格
+        int a=5;
+        double b=(double) a;
+    c++ 风格
+        static_cast<int>(xx)
+
+
+
+        reinterpret_cast
+            把现有的类型解释另一种类型
+
+
+        // 加 或去掉const
+        const_cast 
+
+        dynamic_cast 
+            1.转换并且检测
+            2.错误 返回 null
 ```
 
+## 移动语义
+```cpp
+c++ 11 引入了右值引用
+
+
+运用场景:
+    1.将一个新构造的对象,传入函数 ,而函数 接管该对象的所有权
+
+    
+解决问题:
+    1.解决了拷贝过重的问题
+
+
+// 移动构造函数
+contructor(T && v){
+
+}
+
+// note: 
+    析构函数 有一定要注意
+
+std::move() 转换为右值
+
+移动核心就是接管对象
 ```
 
+## std::move
+```
+
+1.移动构造函数接收的就是临时对象
+
+
+// 转换为右值临时对象
+std::move() 
+
+
+
+```
